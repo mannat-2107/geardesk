@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light;
+  --color-background: #f4f0e6;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f9f6ee;
+  --color-text: #111111;
+  --color-muted: #454545;
+  --color-border: #111111;
+  --color-primary: #2457ff;
+  --color-primary-text: #ffffff;
+  --color-accent: #ff5a1f;
+  --color-accent-text: #111111;
+  --color-lime: #c6f135;
+  --color-lime-text: #111111;
+  --color-nav-active: #c6f135;
+  --color-danger: #ff5a1f;
+  --color-danger-soft: #ffe2d6;
+  --color-success: #15803d;
+  --color-success-soft: #c6f135;
+
+  --font-heading: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-pill: 2px;
+
+  --border-width: 2px;
+  --shadow-hard: 4px 4px 0 #111111;
+  --shadow-hard-sm: 3px 3px 0 #111111;
+  --shadow-hard-lg: 6px 6px 0 #111111;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-background: #141414;
+  --color-surface: #1f1f1f;
+  --color-surface-alt: #282828;
+  --color-text: #f4f0e6;
+  --color-muted: #c2bdb0;
+  --color-border: #f4f0e6;
+  --color-primary: #2457ff;
+  --color-primary-text: #ffffff;
+  --color-accent: #ff5a1f;
+  --color-accent-text: #111111;
+  --color-lime: #c6f135;
+  --color-lime-text: #111111;
+  --color-nav-active: #2e2e2e;
+  --color-danger: #ff5a1f;
+  --color-danger-soft: #3a1b12;
+  --color-success: #c6f135;
+  --color-success-soft: #25330a;
+
+  --shadow-hard: 4px 4px 0 #000000;
+  --shadow-hard-sm: 3px 3px 0 #000000;
+  --shadow-hard-lg: 6px 6px 0 #000000;
+}
