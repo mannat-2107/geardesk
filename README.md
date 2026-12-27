@@ -62,11 +62,19 @@ Open **http://localhost:5173**.
 
 ## Demo Accounts
 
-Default password is your `SEED_PASSWORD` (e.g. `password123`):
+Default password is your `SEED_PASSWORD` (e.g. `password123` locally, or the password set when seeding Atlas):
 
-- **Admin**: `admin@geardesk.test`
+- **Admin**: `admin@geardesk.test` — manages equipment, views all registered student/faculty accounts, and approves, rejects (with reason), or marks bookings returned across all accounts.
 - **Student**: `student@geardesk.test`
 - **Faculty**: `faculty@geardesk.test`
+
+All registered student and faculty accounts share the same database, so any booking request they submit appears immediately in the admin **Dashboard**, **Requests**, and notifications bell for approval or rejection.
+
+## Deployment
+
+- **Database**: MongoDB Atlas (`geardesk` database).
+- **API**: Render (`server` root directory, `npm start` → `node src/server.js`) at `https://geardesk.onrender.com`.
+- **Client**: Vercel (`client` root directory, Vite preset), configured with `client/vercel.json` to rewrite `/api/:path*` to `https://geardesk.onrender.com/api/:path*`.
 
 ## Testing & Building
 
