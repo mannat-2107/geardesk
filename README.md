@@ -1,91 +1,147 @@
-# GearDesk
+<div align="center">
 
-Equipment booking and inventory management for campus labs and media desks. Built with **React + Vite + Lucide Icons** on the client and **Express + Mongoose + Zod** on the server.
+# 🎒 GearDesk
 
-## Features
+**Book the kit. Skip the clash.**
 
-- **Role-based portals & hash routing**
-  - **Students & Faculty** (`role: "student"`, `userType: "student" | "faculty"`):
-    - `#/student/home`: Active bookings, next return date, overdue warnings, and 30-day booking calendar with purpose field.
-    - `#/student/browse`: Search, filter, and sort equipment with live `"X of Y available today"` counts.
-    - `#/student/bookings`: Booking list with status filters, cancel action, and status history timeline.
-    - `#/student/profile`: Account details (`userType`, `department`), and active/borrowed/overdue allowance metrics.
-  - **Admins** (`role: "admin"`):
-    - `#/admin/dashboard`: Real-time overview cards (`Total units`, `Units borrowed now`, `Pending requests`, `Overdue bookings`), CSS bar charts, and an interactive bookings table with `Approve`, `Reject` (with required reason), `Return`, filters, and search.
-    - `#/admin/requests`: Full booking list with status filter, requester search, and formula-safe **CSV export**.
-    - `#/admin/equipment`: Add, edit, and archive equipment with multi-unit `quantity` (1–50), condition, and maintenance status.
-    - `#/admin/students`: Registered students/faculty list with booking counts and standing badges.
-- **Multi-unit booking allocation**: Concurrent requests automatically allocate units `1..quantity` using a unique `{ item, unit, days }` index on active bookings.
-- **Notifications bell**: Topbar bell refreshes every 30 seconds from `/api/bookings` for overdue items, recent status changes, and pending admin requests.
-- **Security**: JWT auth, Zod validation, `helmet`, CORS origin allowlist, auth rate limiting, non-admin registration enforcement, and CSV formula-injection escaping.
+Equipment booking and inventory management for campus labs and media desks.
 
-## Prerequisites
+[![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 
-- **Node.js 20+**
-- **MongoDB Replica Set** (required for fair-use booking transactions)
+[🚀 Live Demo](https://geardesk-five.vercel.app/)
 
-## Environment Setup
+</div>
 
-Create `server/.env` (see `server/.env.example`):
+> ⏳ The API runs on a free server, so the first request may take about a minute.
 
-```env
-MONGO_URI=mongodb://127.0.0.1:27017/geardesk?replicaSet=rs0
-JWT_SECRET=replace-with-a-long-random-secret
-PORT=5000
-CORS_ORIGINS=http://localhost:5173
-SEED_PASSWORD=password123
+## 🎯 The problem
+
+Shared equipment tracked through chats and spreadsheets gets double-booked or returned late. GearDesk puts requests, approvals and availability in one place.
+
+## ✨ Features
+
+| 🎓 Students and faculty | 🛡️ Admins |
+| :--- | :--- |
+| Search and filter equipment | Dashboard with units, borrowed, pending and overdue counts |
+| See units free over 30 days | Approve, reject with a reason, and mark returned |
+| Request up to 14 days, with a purpose | Add, edit and archive equipment |
+| Track status history and cancel requests | View registered students and faculty |
+| Profile and overdue warnings | Export bookings to CSV |
+
+Both roles get in-app notifications.
+
+### Booking rules
+
+- Each item can have 1 to 50 units.
+- Students and faculty can hold at most 3 pending or approved bookings.
+- An overdue booking blocks new requests.
+
+**Security**: JWT login, hashed passwords, server-side role checks, Zod validation, Helmet, CORS allowlist, login rate limiting and CSV formula-injection protection.
+
+## 🛠️ Tech stack
+
+| Layer | Tools |
+| :--- | :--- |
+| Frontend | React, Vite, Lucide icons |
+| Backend | Node.js, Express 5, Zod, JWT, bcryptjs |
+| Database | MongoDB, Mongoose |
+| Testing | `node:test`, Supertest, `mongodb-memory-server` |
+| Hosting | Vercel, Render, MongoDB Atlas |
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+  A[React app on Vercel] -->|/api| B[Express API on Render]
+  B --> C[(MongoDB Atlas)]
 ```
 
-## Running Locally
+- `client/src` — React screens and components
+- `server/src/routes` — API endpoints
+- `server/src/models` — `User`, `Item`, `Booking`
+- `server/src/middleware` — Auth and error handling
+- `server/tests` — API and date tests
 
-Install dependencies:
+**How double booking is prevented**: a unique index on `{ item, unit, days }`, applied to active bookings, means one unit can't be held twice for the same day. The API tries each unit in turn and returns `409` when all are taken. Student booking limits are checked inside a transaction.
+
+## 🔌 API
+
+| Method | Endpoint | Access |
+| :--- | :--- | :--- |
+| `POST` | `/api/auth/register`, `/api/auth/login` | Public |
+| `GET` | `/api/auth/me`, `/api/items`, `/api/items/:id/availability` | Logged in |
+| `POST`, `PATCH`, `DELETE` | `/api/items`, `/api/items/:id` | Admin |
+| `GET`, `POST` | `/api/bookings` | Logged in |
+| `PATCH` | `/api/bookings/:id` | Admin, or owner cancelling |
+| `GET` | `/api/bookings/export`, `/api/stats`, `/api/students` | Admin |
+
+## 🚀 Setup
+
+You need **Node.js 20.19 or later** and a **MongoDB replica set** (MongoDB Atlas works). A standalone local server can't run the booking transaction.
 
 ```bash
+git clone https://github.com/mannat-2107/geardesk.git
+cd geardesk
 npm --prefix server install
 npm --prefix client install
 ```
 
-Seed demo data (Admin, Student, Faculty, and multi-unit equipment):
+Copy `server/.env.example` to `server/.env`, then set:
+
+| Variable | Value |
+| :--- | :--- |
+| `MONGO_URI` | Your replica set or Atlas connection string |
+| `JWT_SECRET` | A long random string |
+| `CORS_ORIGINS` | `http://localhost:5173` |
+| `SEED_PASSWORD` | Password for demo accounts |
+
+## ▶️ Run
 
 ```bash
-node --env-file=server/.env server/src/seed.js
+node --env-file=server/.env server/src/seed.js   # demo data
+npm --prefix server run dev                       # terminal 1
+npm --prefix client run dev                       # terminal 2
 ```
 
-Start the API and client dev servers:
+Open `http://localhost:5173`. Demo accounts are `admin@geardesk.test`, `student@geardesk.test` and `faculty@geardesk.test`.
 
-```bash
-npm --prefix server run dev
-npm --prefix client run dev
-```
-
-Open **http://localhost:5173**.
-
-## Demo Accounts
-
-Default password is your `SEED_PASSWORD` (e.g. `password123` locally, or the password set when seeding Atlas):
-
-- **Admin**: `admin@geardesk.test` — manages equipment, views all registered student/faculty accounts, and approves, rejects (with reason), or marks bookings returned across all accounts.
-- **Student**: `student@geardesk.test`
-- **Faculty**: `faculty@geardesk.test`
-
-All registered student and faculty accounts share the same database, so any booking request they submit appears immediately in the admin **Dashboard**, **Requests**, and notifications bell for approval or rejection.
-
-## Deployment
-
-- **Database**: MongoDB Atlas (`geardesk` database).
-- **API**: Render (`server` root directory, `npm start` → `node src/server.js`) at `https://geardesk.onrender.com`.
-- **Client**: Vercel (`client` root directory, Vite preset), configured with `client/vercel.json` to rewrite `/api/:path*` to `https://geardesk.onrender.com/api/:path*`.
-
-## Testing & Building
-
-Run the server test suite (uses `mongodb-memory-server`):
+## 🧪 Testing
 
 ```bash
 npm --prefix server test
-```
-
-Build the client for production:
-
-```bash
 npm --prefix client run build
 ```
+
+The 31 tests cover booking clashes, concurrent requests, role permissions, booking limits, availability, CSV safety and date rules.
+
+## 📸 Screenshots
+
+| Admin dashboard | Equipment |
+| :---: | :---: |
+| ![Admin dashboard](docs/admin.png) | ![Equipment](docs/browse.png) |
+
+| My bookings | Refused booking |
+| :---: | :---: |
+| ![My bookings](docs/bookings.png) | ![Refused booking](docs/clash.png) |
+
+## 🤖 AI development experience
+
+I used the Code0 VS Code extension for development tasks. I also used Claude for planning, starter code, prompts, deployment help and drafting this README.
+
+| Task | How Code0 helped | What I verified | Outcome |
+| :--- | :--- | :--- | :--- |
+| Deployment preparation | Updated the start script, added proxy trust and a Vercel rewrite | `npm --prefix server test` (31/31) and `vite build` | Deployed on Vercel and Render |
+| Multi-unit inventory & neo-brutalist UI | Added `Item.quantity`, `Booking.unit`, `{ item, unit, days }` index, local `/gear/` SVGs, hanging tag cards and checkout tickets | Concurrency test (2 units, 3 simultaneous requests) and production client build | Concurrent bookings allocate units cleanly and return `409` when full |
+| Role routing, CSV export & notifications | Built student/admin hash routes, `/api/students`, formula-safe CSV export and 30s notifications bell | Role-guard tests (`401`/`403`) and CSV injection test | Admin and student/faculty portals separated and verified |
+
+## ⚠️ Known limitations
+
+- No automated UI tests
+- No email reminders or pagination
+- Free hosting sleeps when idle
+- Admin accounts are created by the seed script or directly in the database
+- Login token is stored in the browser's `localStorage`
+- Login rate limiting behind the hosting proxies has not been verified
